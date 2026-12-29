@@ -87,12 +87,12 @@ verifyError(testCase, @() alpha_topo_windows(EEG, 1, 1500, 1:10, [5 1]), ...
     'alpha_topo_windows:NoScalpChannels');
 end
 
-function testSharedSpectralWindows(testCase)
-% Use the same multitaper backend as the plot. The burst must not leak
-% into the retained spectra or change which windows adjacent leads use.
+function testMedianSpectrumOnSharedWindows(testCase)
+% Opposing amplitude trends distinguish per-frequency medians from the
+% median of total band power. The burst overlaps only rejected windows.
 Fs = 100;
 t = (0:1499) / Fs;
-x = (1 + t) .* sin(2*pi*10*t);
+x = (1 + t) .* sin(2*pi*8.5*t) + (15 - t) .* sin(2*pi*11.5*t);
 x(601:700) = 20000;
 keep = true(1, 11);
 keep(3:7) = false;
@@ -100,7 +100,9 @@ keep(3:7) = false;
     [5 9], [5 1], 0, 'linear', 'unity', false, false);
 band = S(f >= 8 & f <= 12, keep);
 actual = alpha_topo_channel_power(x, Fs, [8 12], [5 1], keep);
-verifyEqual(testCase, actual, sum(mean(band, 2)), 'RelTol', 1e-5);
+verifyEqual(testCase, actual, sum(median(band, 2)), 'RelTol', 1e-5);
+verifyGreaterThan(testCase, abs(actual - median(sum(band, 1))), 1e-3);
+verifyGreaterThan(testCase, abs(actual - sum(mean(band, 2))), 1e-3);
 verifyError(testCase, @() alpha_topo_channel_power(x, Fs, [8 12], [5 1], keep(2:end)), ...
     'alpha_topo_channel_power:WindowMismatch');
 end

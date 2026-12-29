@@ -2,7 +2,7 @@ function [] = SleepEEG_plotAlphaTopo(subID, fnsuffix, project, EEG, alpha_range,
 %
 % **ADSLEEPEEG_PREPROCESSING FUNCTION - PLOTALPHATOPO**
 %
-% - plot the topography of alpha activity during the recording
+% - plot alpha activity by summing the median spectrum over the alpha band
 % - screen for shared voltage interruptions within the selected data.
 %   All electrodes use the same intact five-second windows.
 %
@@ -133,14 +133,14 @@ topoplot(alpha_power,EEG.chanlocs,'style','both','electrodes','ptsnumbers','emar
 cb = colorbar;
 cb.Label.String = '\muV^2/Hz';
 cb.Label.FontSize = 16;
-title({fileID, 'Alpha PSD Topoplot (Linear Scale)'}, 'Interpreter', 'none')
+title({fileID, 'Median Alpha PSD Topoplot (Linear Scale)'}, 'Interpreter', 'none')
 set(gca, 'FontSize', 16)
 subplot(1,2,2)
 topoplot(pow2db(alpha_power),EEG.chanlocs,'style','both','electrodes','ptsnumbers','emarker', {'.', 'k', 15, 1});
 cb = colorbar;
 cb.Label.String = 'dB';
 cb.Label.FontSize = 16;
-title({fileID, 'Alpha PSD Topoplot (Log Scale)'}, 'Interpreter', 'none')
+title({fileID, 'Median Alpha PSD Topoplot (Log Scale)'}, 'Interpreter', 'none')
 set(gca, 'FontSize', 16)
 
 saveas(gcf, fullfile(outputDir, [fileID '_Alpha_topoplot.png']))

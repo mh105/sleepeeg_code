@@ -36,6 +36,12 @@ retained windows and interruption intervals in seconds from recording start,
 with exclusive end times. If no complete window remains, the function warns
 and skips writing the plot. The EEG data and event times are unchanged.
 
+For each electrode, the plot takes the median linear spectral density over
+the retained windows at each frequency, then sums the bins in the requested
+band (default 8–12 Hz). The log panel converts that sum to dB. This shows
+typical activity and reduces the influence of brief electrode artifacts and
+intermittent alpha bursts. There is no electrode-specific window rejection.
+
 ## Function headers
 
 =============================================================================
