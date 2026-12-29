@@ -3,6 +3,8 @@ function [] = SleepEEG_plotAlphaTopo(subID, fnsuffix, project, EEG, alpha_range,
 % **ADSLEEPEEG_PREPROCESSING FUNCTION - PLOTALPHATOPO**
 %
 % - plot the topography of alpha activity during the recording
+% - screen for shared voltage interruptions within the selected data.
+%   All electrodes use the same intact five-second windows.
 %
 % - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 % ##### Inputs:
@@ -98,20 +100,28 @@ else
     index_3 = size(EEG.data, 2);
 end
 
-data = EEG.data(:, index_2:index_3);
-
-%% MTM spectral analysis
-alpha_power = zeros(1, size(data, 1));
-for ii = 1:length(alpha_power)
-    [mt_spectrogram,~,sfreqs] = multitaper_spectrogram_mex(data(ii, :), EEG.srate, [0, (EEG.srate)/2],...
-        [5, 9], [5, 1], 0, 'linear', 'unity', false, false);
-    mean_spectrum = mean(mt_spectrogram, 2);
-    valid_sfreqs = sfreqs >= alpha_range(1) & sfreqs <= alpha_range(2);
-    alpha_power(ii) = sum(mean_spectrum(valid_sfreqs));
+%% Exclude shared signal interruptions on the original time grid
+window_params = [5, 1]; % duration and step in seconds
+[keep, interruptions] = alpha_topo_windows(EEG, index_2, index_3, exclude_channels, window_params);
+fprintf('%sAlpha topography retained %d of %d windows.\n', mHead, nnz(keep), numel(keep))
+for k = 1:size(interruptions, 1)
+    fprintf('%sShared interruption [%.3f, %.3f) seconds from recording start.\n', ...
+        mHead, interruptions(k, 1), interruptions(k, 2))
+end
+if ~any(keep)
+    warning('SleepEEG_plotAlphaTopo:NoUsableWindows', ...
+        'No intact five-second windows for %s. Alpha topoplot was not written.', fileID)
+    return
 end
 
-% exlude artifact channels
-alpha_power(exclude_channels) = nan;
+%% MTM spectral analysis
+alpha_power = nan(1, size(EEG.data, 1));
+included = true(size(alpha_power));
+included(exclude_channels) = false;
+for ii = find(included)
+    alpha_power(ii) = alpha_topo_channel_power(EEG.data(ii, index_2:index_3), ...
+        EEG.srate, alpha_range, window_params, keep);
+end
 
 %% Topoplot of alpha distribution across the scalp
 f = figure;

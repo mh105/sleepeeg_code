@@ -19,6 +19,23 @@ Once on a node with appropriate glibc. Type in terminal module load MATLAB/2019b
 
 
 
+### Alpha topography
+
+`SleepEEG_plotAlphaTopo` screens the selected interval (eyes closed for the
+resting task) for shared interruptions even when recording continues without
+an amplifier event. In each second a scalp electrode votes once if its
+standard deviation is below 1 µV, its range exceeds 10,000 µV, or consecutive
+samples differ by more than 10,000 µV. A jump between seconds counts in the
+later second. The reference, EOG, auxiliary and manually excluded channels
+do not vote.
+
+When at least 10% of eligible electrodes vote, every five-second spectrum
+overlapping that second is excluded across the montage. The one-second
+step and original time grid are preserved. The log reports the number of
+retained windows and interruption intervals in seconds from recording start,
+with exclusive end times. If no complete window remains, the function warns
+and skips writing the plot. The EEG data and event times are unchanged.
+
 ## Function headers
 
 =============================================================================
